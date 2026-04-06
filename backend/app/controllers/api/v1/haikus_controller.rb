@@ -68,15 +68,19 @@ module Api
             error: "You have already voted on this haiku"
           }, status: :unprocessable_content
         else
-          @haiku.votes.create!(
+          vote = @haiku.votes.create(
             session_id: voter_token,
             ip_address: request.remote_ip
           )
 
-          render json: {
-            haiku: @haiku.reload.as_json(only: [ :id, :content, :author_name, :vote_count, :user_id ])
-                               .merge(has_voted: true)
-          }, status: :ok
+          if vote.persisted?
+            render json: {
+              haiku: @haiku.reload.as_json(only: [ :id, :content, :author_name, :vote_count, :user_id ])
+                                 .merge(has_voted: true)
+            }, status: :ok
+          else
+            render json: { error: "You have already voted on this haiku" }, status: :unprocessable_content
+          end
         end
       end
 

@@ -3,8 +3,10 @@ class Api::V1::Admin::HaikusController < ApplicationController
   before_action :require_admin
 
   def index
-    haikus = Haiku.includes(:http_code, :user).order(created_at: :desc)
-    render json: { haikus: haikus.map { |h| haiku_json(h) } }
+    page = (params[:page] || 1).to_i
+    scope = Haiku.includes(:http_code, :user).order(created_at: :desc)
+    haikus = scope.limit(50).offset((page - 1) * 50)
+    render json: { haikus: haikus.map { |h| haiku_json(h) }, total: scope.count }
   end
 
   def destroy

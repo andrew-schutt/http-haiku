@@ -182,10 +182,15 @@ export interface AdminUser {
 }
 
 export const adminApi = {
-  getHaikus: () =>
-    api.get<{ haikus: AdminHaiku[] }>('/api/v1/admin/haikus').then((r) => r.data.haikus),
+  getHaikus: (page = 1) =>
+    api
+      .get<{ haikus: AdminHaiku[]; total: number }>('/api/v1/admin/haikus', { params: { page } })
+      .then((r) => r.data),
   deleteHaiku: (id: number) => api.delete(`/api/v1/admin/haikus/${id}`),
-  getUsers: () => api.get<{ users: AdminUser[] }>('/api/v1/admin/users').then((r) => r.data.users),
+  getUsers: (page = 1) =>
+    api
+      .get<{ users: AdminUser[]; total: number }>('/api/v1/admin/users', { params: { page } })
+      .then((r) => r.data),
   deleteUser: (id: number) => api.delete(`/api/v1/admin/users/${id}`),
 };
 
